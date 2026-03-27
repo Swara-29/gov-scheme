@@ -8,7 +8,7 @@ const Topbar = () => {
 
       {/* Centered Title */}
       <h1 className="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-pink-500 to-yellow-400 text-center w-1/3">
-        YognaSetu - Schemes ka Bridge
+        YojanaSetu - Schemes ka Bridge
       </h1>
 
       {/* Right Welcome */}
