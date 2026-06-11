@@ -2,6 +2,85 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-gradient-to-b from-orange-400 via-white to-green-500 min-h-screen;
+@layer base {
+  body {
+    @apply text-slate-800 dark:text-slate-100 antialiased;
+    background: linear-gradient(
+      165deg,
+      #fff5eb 0%,
+      #ffffff 35%,
+      #ffffff 65%,
+      #f0fdf0 100%
+    );
+  }
+
+  .dark body,
+  body.dark {
+    background: linear-gradient(
+      165deg,
+      #1a1208 0%,
+      #0f172a 40%,
+      #0f172a 60%,
+      #0a1a0a 100%
+    );
+  }
+}
+
+@layer components {
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl border border-saffron/20 dark:border-slate-600
+           bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100
+           placeholder:text-slate-400 dark:placeholder:text-slate-500
+           focus:outline-none focus:ring-2 focus:ring-saffron focus:border-saffron
+           transition;
+  }
+
+  .btn-primary {
+    @apply px-6 py-3 bg-gradient-to-r from-saffron to-india-green text-white font-semibold
+           rounded-xl hover:opacity-90 transition disabled:opacity-60 shadow-md
+           border border-white/20;
+  }
+
+  .btn-secondary {
+    @apply px-4 py-2 border-2 border-india-navy/20 dark:border-slate-600
+           text-india-navy dark:text-slate-300 font-medium rounded-xl
+           hover:bg-saffron/10 dark:hover:bg-slate-800 transition;
+  }
+
+  .card {
+    @apply bg-white/95 dark:bg-slate-800 rounded-2xl shadow-lg p-6
+           border border-saffron/15 dark:border-slate-700
+           backdrop-blur-sm;
+  }
+
+  .tricolor-sidebar {
+    background: linear-gradient(
+      180deg,
+      #ff9933 0%,
+      #ff9933 28%,
+      #ffffff 28%,
+      #ffffff 32%,
+      #138808 32%,
+      #138808 100%
+    );
+  }
+
+  .dark .tricolor-sidebar {
+    background: linear-gradient(180deg, #c4761f 0%, #1e293b 50%, #0f6b06 100%);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slide-in 0.3s ease-out;
 }

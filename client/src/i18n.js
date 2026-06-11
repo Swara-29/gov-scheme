@@ -1,50 +1,28 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import en from "./locales/en.js";
+import hi from "./locales/hi.js";
+import mr from "./locales/mr.js";
+import ta from "./locales/ta.js";
+import te from "./locales/te.js";
+import bn from "./locales/bn.js";
+
+const savedLang = localStorage.getItem("language") || "en";
 
 i18n.use(initReactI18next).init({
   resources: {
-    en: {
-      translation: {
-        title: "Check Your Eligibility",
-        submit: "Check Eligibility",
-      },
-    },
-    hi: {
-      translation: {
-        title: "अपनी पात्रता जांचें",
-        submit: "पात्रता जांचें",
-      },
-    },
-    mr: {
-      translation: {
-        title: "आपली पात्रता तपासा",
-        submit: "पात्रता तपासा",
-      },
-    },
-    ta: {
-      translation: {
-        title: "தகுதியை சரிபார்க்கவும்",
-        submit: "தகுதி பார்க்க",
-      },
-    },
-    te: {
-      translation: {
-        title: "అర్హతను తనిఖీ చేయండి",
-        submit: "అర్హత తనిఖీ",
-      },
-    },
-    bn: {
-      translation: {
-        title: "আপনার যোগ্যতা পরীক্ষা করুন",
-        submit: "যোগ্যতা পরীক্ষা",
-      },
-    },
+    en: { translation: en },
+    hi: { translation: hi },
+    mr: { translation: mr },
+    ta: { translation: ta },
+    te: { translation: te },
+    bn: { translation: bn },
   },
-  lng: "en",
+  lng: savedLang,
   fallbackLng: "en",
-  interpolation: {
-    escapeValue: false,
-  },
+  interpolation: { escapeValue: false },
 });
+
+document.documentElement.lang = savedLang;
 
 export default i18n;

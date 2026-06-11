@@ -1,27 +1,42 @@
 import React from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import MainLayout from "./layout/MainLayout";
+import ErrorBoundary from "./components/ui/ErrorBoundary";
 import Home from "./pages/Home";
+import Schemes from "./pages/Schemes";
+import Applications from "./pages/Applications";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 import AdminDashboard from "./pages/AdminDashboard";
 import AnalyticsDashboard from "./pages/AnalyticsDashboard";
-import VoiceSearch from "./components/VoiceSearch";
+import VoiceSearchPage from "./pages/VoiceSearchPage";
 import Aadhaar from "./components/Aadhaar";
 
-function App() {
+function AppRoutes() {
+  const location = useLocation();
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-400 via-white to-green-500">
-      <Routes>
+    <ErrorBoundary key={location.pathname}>
+      <Routes location={location}>
         <Route path="/" element={<MainLayout />}>
           <Route index element={<Home />} />
-          <Route path="voice" element={<VoiceSearch />} />
+          <Route path="schemes" element={<Schemes />} />
+          <Route path="applications" element={<Applications />} />
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+          <Route path="voice" element={<VoiceSearchPage />} />
           <Route path="admin" element={<AdminDashboard />} />
           <Route path="analytics" element={<AnalyticsDashboard />} />
-          <Route path="aadhaar" element={<Aadhaar />} /> {/* ✅ This is required */}
-          <Route path="aadhaar-upload" element={<Navigate to="/aadhaar" replace />} /> {/* Optional redirect */}
+          <Route path="aadhaar" element={<Aadhaar />} />
+          <Route path="aadhaar-upload" element={<Navigate to="/aadhaar" replace />} />
         </Route>
       </Routes>
-    </div>
+    </ErrorBoundary>
   );
+}
+
+function App() {
+  return <AppRoutes />;
 }
 
 export default App;

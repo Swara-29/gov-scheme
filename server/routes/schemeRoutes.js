@@ -1,79 +1,65 @@
 import express from "express";
-import Scheme from "../models/Scheme.js";
-import { checkEligibility  } from "../services/eligibilityService.js";
-import { generatePDF } from "../services/pdfService.js";
+import { schemes, checkAllSchemes, filterSchemes } from "../data/schemes.js";
+import { incrementSearch, getStats, getPopularScheme } from "../data/statsStore.js";
 
-// import express from "express";
 const router = express.Router();
 
-// router.post("/check", checkEligibility);
+router.get("/", (req, res) => {
+  const { q, state, category, occupation } = req.query;
+  const results = filterSchemes({ q, state, category, occupation });
+  res.json(results);
+});
 
-const schemes = [
-  {
-    name: "PM Scholarship Scheme",
-    minAge: 18,
-    maxIncome: 800000,
-    category: ["OBC", "SC", "ST"],
-    occupation: ["Student"],
-    documents: ["Aadhar", "Income Certificate"],
-    link: "https://scholarships.gov.in",
-    description: "Scholarship for students from reserved categories."
-  },
-  {
-    name: "PM Kisan Yojana",
-    minAge: 18,
-    maxIncome: 500000,
-    category: ["General", "OBC", "SC", "ST"],
-    occupation: ["Farmer"],
-    documents: ["Aadhar", "Land Record"],
-    link: "https://pmkisan.gov.in",
-    description: "Financial support for farmers."
-  }
-];
+router.get("/searches", (_req, res) => {
+  res.json({ count: getStats().totalSearches });
+});
+
+router.get("/popular", (_req, res) => {
+  res.json({ name: getPopularScheme() });
+});
 
 router.post("/check", (req, res) => {
-  const { age, income, category, occupation } = req.body;
+  const { age, income, category, occupation, state, gender } = req.body;
 
-  const results = schemes.map((scheme) => {
-    let score = 0;
-    let reasons = [];
+  const ageNum = Number(age);
+  const incomeNum = Number(income);
 
-    if (age >= scheme.minAge) {
-      score++;
-      reasons.push("Age criteria matched");
-    } else {
-      reasons.push("Age does not meet requirement");
-    }
+  const missing = [];
+  if (age === undefined || age === null || age === "" || Number.isNaN(ageNum)) {
+    missing.push("age");
+  }
+  if (income === undefined || income === null || income === "" || Number.isNaN(incomeNum)) {
+    missing.push("income");
+  }
+  if (!category) missing.push("category");
+  if (!occupation) missing.push("occupation");
 
-    if (income <= scheme.maxIncome) {
-      score++;
-      reasons.push("Income criteria matched");
-    } else {
-      reasons.push("Income exceeds limit");
-    }
+  if (missing.length > 0) {
+    return res.status(400).json({
+      error: "Missing or invalid required fields",
+      fields: missing,
+    });
+  }
 
-    if (scheme.category.includes(category)) {
-      score++;
-      reasons.push("Category eligible");
-    } else {
-      reasons.push("Category not eligible");
-    }
+  const user = {
+    age: ageNum,
+    income: incomeNum,
+    category,
+    occupation,
+    state: state || "Maharashtra",
+    gender: gender || "All",
+  };
 
-    if (scheme.occupation.includes(occupation)) {
-      score++;
-      reasons.push("Occupation matched");
-    } else {
-      reasons.push("Occupation not eligible");
-    }
-
-    return {
-      ...scheme,
-      score: Math.round((score / 4) * 100),
-      explanation: reasons
-    };
-  });
+  const results = checkAllSchemes(user);
+  incrementSearch(results.filter((r) => r.score >= 60).map((r) => r.name));
 
   res.json(results);
+});
+
+router.get("/:id", (req, res) => {
+  const scheme = schemes.find((s) => s.id === req.params.id);
+  if (!scheme) return res.status(404).json({ error: "Scheme not found" });
+  res.json(scheme);
 });
 
 export default router;

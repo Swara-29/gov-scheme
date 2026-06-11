@@ -5,46 +5,47 @@ import connectDB from "./config/db.js";
 
 import schemeRoutes from "./routes/schemeRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
-// import adminRoutes from "./routes/adminRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import aadhaarRoutes from "./routes/aadhaar.routes.js";
-
-
-// app.use("/api/schemes", schemeRoutes);
-
+import applicationsRoutes from "./routes/applicationsRoutes.js";
+import statsRoutes from "./routes/statsRoutes.js";
+import usersRoutes from "./routes/usersRoutes.js";
 
 dotenv.config();
 
 const app = express();
 
-// Connect Database
 connectDB();
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 
-// Routes
 app.use("/api/schemes", schemeRoutes);
 app.use("/api/auth", authRoutes);
-// app.use("/api/admin", adminRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/stats", statsRoutes);
+app.use("/api/users", usersRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/aadhaar", aadhaarRoutes);
+app.use("/api/applications", applicationsRoutes);
 
-
-
-// Test Route
-app.get("/", (req, res) => {
-  res.send("AI Government Scheme Finder API Running 🚀");
+app.get("/", (_req, res) => {
+  res.json({
+    name: "Yojana Setu API",
+    version: "2.0",
+    status: "running",
+  });
 });
 
-// Server
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok", timestamp: new Date().toISOString() });
+});
+
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`Yojana Setu API running on port ${PORT}`);
 });
-
-// console.log("KEY:", process.env.OPENAI_API_KEY);/
